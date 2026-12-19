@@ -1,21 +1,14 @@
 ﻿unit LinuxStackTrace;
 
 { ---------------------------------------------------------------------------
-  Отчёт об исключении для Linux в стиле EurekaLog.
+  Exception report for Linux.
 
-  Порядок и нумерация секций как в EurekaLog:
+  Section order:
     1 Application        2 Exception         3 User              4 Active Controls
     5 Computer           6 Operating System  7 Network
-    Call Stack Information (поток исключения + список всех потоков процесса)
-    Modules Information  Process Information Assembler Information (дамп кода)
+    Call Stack Information (exception thread + list of all process threads)
+    Modules Information  Process Information Assembler Information (code dump)
 
-  Чего нет по сравнению с EurekaLog и почему:
-    Registers / Stack dump   - в момент raise доступен только адрес;
-    Disassembly              - нет встроенного дизассемблера (в отчёт кладётся команда objdump);
-    Стеки ДРУГИХ потоков     - на Linux их можно снять только сигналом в каждый поток,
-                               это небезопасно в момент сбоя; вместо этого список потоков
-                               с состоянием, приоритетом, временем CPU и местом ожидания;
-    Leaks                    - нужен собственный менеджер памяти, отдельная задача.
 --------------------------------------------------------------------------- }
 
 {$POINTERMATH ON}
@@ -30,30 +23,29 @@ uses
 procedure StackTraceEnable;
 procedure StackTraceDisable;
 
-{ Полный отчёт для произвольного исключения (стек передаётся готовым). }
+{ Full report for an arbitrary exception (the stack is passed in ready-made). }
 function BuildExceptionReport(E: Exception; ExceptAddr: Pointer;
   const Frames: array of Pointer): string;
 
 var
-  { Поведение при ошибке ВНУТРИ отчётчика:
-      False - ошибка перехватывается, но НЕ глотается: текст ошибки и (если удалось
-              снять) её собственный стек пишутся в WriteLog, в отчёт вместо упавшего
-              значения/секции и в E.StackTrace; если не удалось собрать отчёт вообще -
-              пишется аварийный файл ExceptionReporterFailure_*.txt с сырыми адресами;
-      True  - после записи в лог исключение пробрасывается дальше
-              (для отладки самого отчётчика; заменит исходное исключение!). }
+  { Behaviour on an error INSIDE the reporter:
+      False - the error is caught but NOT swallowed: its text and (if it could be
+              captured) its own stack go to WriteLog, into the report in place of the
+              failed value/section and into E.StackTrace; if the report cannot be built
+              at all, an emergency file ExceptionReporterFailure_*.txt with raw addresses is written;
+      True  - after logging, the exception is re-raised
+              (for debugging the reporter itself; it will replace the original exception!). }
   ReporterRaiseErrors: Boolean = False;
 
-  { сколько раз писать полный отчёт для одного и того же ID за сессию;
-    дальше только увеличивается счётчик и пишется строка в лог }
+  { how many times per session a full report is written for the same ID;
+    after that only the counter is increased and a line is written to the log }
   MaxReportsPerId: Integer = 3;
   MaxStackFrames: Integer = 64;
   PrgVersion: string = '1.0';
   LogDir: string = '';
 
-
-  { Секция 4 "Active Controls". Вызывается только если исключение в главном потоке.
-    Пример для FMX (в модуле, где есть FMX.Forms):
+  { Section 4 "Active Controls". Called only if the exception is in the main thread.
+    Example for FMX (in a unit that uses FMX.Forms):
       ActiveControlsProc :=
         function: string
         begin
@@ -67,7 +59,7 @@ var
                 TObject(Screen.ActiveForm.Focused.GetObject).ClassName;
           end;
         end;
-    Формат: строки "номер|название|значение". }
+    Format: lines "number|name|value". }
   ActiveControlsProc: TFunc<string>;
 
 implementation
@@ -77,7 +69,6 @@ uses
   System.DateUtils, System.TimeSpan, System.Generics.Collections, System.Generics.Defaults,
   Posix.Base,
   Posix.Unistd,
-  //uCommonTypes, MakStrings,
   DwarfLineInfo;
 
 {$I BuildDate.inc}
@@ -111,7 +102,7 @@ type
   TStatVfs = record
     f_bsize, f_frsize, f_blocks, f_bfree, f_bavail,
     f_files, f_ffree, f_favail, f_fsid, f_flag, f_namemax: UInt64;
-    spare: array[0..15] of Integer; // запас по размеру
+    spare: array[0..15] of Integer; // size reserve
   end;
 
   PPasswd = ^TPasswd;
@@ -167,10 +158,10 @@ function c_dlsym(Handle: Pointer; Name: PAnsiChar): Pointer; cdecl; external LIB
 
 const
   DefaultSkip = {$IF CompilerVersion >= 37} 4 {$ELSE} 5 {$ENDIF}; // Delphi 13 / Delphi 12
-  ValueIndent = 31; // ширина "  5.12 Virtual Machine     : "
+  ValueIndent = 31; // width of "  5.12 Virtual Machine     : "
 
 type
-  { не меняется за время работы - собирается один раз }
+  { does not change while running - collected once }
   TStaticInfo = record
     Loaded: Boolean;
     UserId, UserName, UserGroups, UserCaps, UserAdmin: string;
@@ -187,7 +178,7 @@ var
 
 threadvar
   InHook: Boolean;
-  // стек исключения, возникшего внутри отчётчика (сырые адреса, без разбора)
+  // stack of an exception raised inside the reporter (raw addresses, not resolved)
   InnerCount: Integer;
   InnerFrames: array[0..31] of Pointer;
 
@@ -198,7 +189,7 @@ begin
   Result := sLineBreak + Title + ':' + sLineBreak + StringOfChar('-', 70) + sLineBreak;
 end;
 
-{ "  5.12 Virtual Machine     : value"; многострочные значения выравниваются }
+{ "  5.12 Virtual Machine     : value"; multi-line values are aligned }
 function Item(const Num, Name, Value: string): string;
 begin
   Result := Format('  %-5s %-20s: %s', [Num, Name,
@@ -244,7 +235,6 @@ begin
   Result := IntToHex(Int64(V), 16);
 end;
 
-{ таблица в стиле EurekaLog; Groups - строки-заголовки над данными }
 function FormatTable(const Headers: array of string; const Rows: TArray<TArray<string>>;
   const Groups: TArray<string> = nil): string;
 var
@@ -305,9 +295,9 @@ begin
  WriteLn(s);
 end;
 
-{ Сообщить об ошибке внутри отчётчика. Пишет в лог текст и стек этой ошибки
-  (если его удалось снять), возвращает текст для вставки в отчёт.
-  Сам не пробрасывает - решение (raise) принимает вызывающий код. }
+{ Report an error inside the reporter. Writes the text and the stack of this error
+  (if it could be captured) to the log, returns the text to insert into the report.
+  Does not raise itself - the caller decides whether to re-raise. }
 function ReporterError(const Where: string; E: TObject): string;
 var
   Stack: string;
@@ -321,7 +311,7 @@ begin
   Stack := '';
   if InnerCount > 0 then
   begin
-    // разбираем стек ошибки; если и это упадёт - остаются сырые адреса
+    // resolve the error stack; if this fails too, raw addresses remain
     try
       for i := 0 to Min(InnerCount, Length(InnerFrames)) - 1 do
         Stack := Stack + '    ' + DwarfBackTraceStr(InnerFrames[i]) + sLineBreak;
@@ -353,7 +343,7 @@ begin
   WriteLog('DwarfLineInfo: ' + Msg);
 end;
 
-{ Одно значение отчёта: если его получение упало - вместо него текст ошибки }
+{ A single report value: if obtaining it failed, the error text is used instead }
 function SafeValue(const Name: string; const Getter: TFunc<string>): string;
 begin
   try
@@ -367,7 +357,7 @@ begin
   end;
 end;
 
-{ Секция отчёта: если её сборка упала - вместо неё текст ошибки, остальные секции живы }
+{ A report section: if building it failed, the error text replaces it, other sections survive }
 function SafeSection(const Name: string; const Builder: TFunc<string>): string;
 begin
   try
@@ -383,8 +373,8 @@ end;
 
 { ---------------------------------------------------------- /proc, /sys --- }
 
-{ /proc и /sys-файлы имеют нулевой размер, читаем кусками.
-  Нет файла / нет прав - пустая строка (это не ошибка отчётчика). }
+{ /proc and /sys files have zero size, read them in chunks.
+  No file / no permission - empty string (this is not a reporter error). }
 function ReadProcFile(const FileName: string): string;
 var
   H, N: Integer;
@@ -421,7 +411,7 @@ begin
   Result := Trim(Result);
 end;
 
-{ значение "Key:  value" из /proc/self/status, /proc/meminfo, /proc/cpuinfo ... }
+{ value of "Key:  value" from /proc/self/status, /proc/meminfo, /proc/cpuinfo ... }
 function ProcValue(const Text, Key: string; Sep: Char = ':'): string;
 var
   Line: string;
@@ -460,7 +450,7 @@ begin
     Result := '';
 end;
 
-{ поля /proc/<...>/stat после "(comm)": индекс 0 = поле 3 (state) }
+{ fields of /proc/<...>/stat after "(comm)": index 0 = field 3 (state) }
 function StatFields(const StatText: string): TArray<string>;
 var P: Integer;
 begin
@@ -521,7 +511,7 @@ begin
   Result := 0;
   F := StatFields(ReadProcFile('/proc/self/stat'));
   if Length(F) < 20 then Exit;
-  Ticks := StrToInt64Def(F[19], 0); // поле 22: starttime
+  Ticks := StrToInt64Def(F[19], 0); // field 22: starttime
   BTime := 0;
   for Line in ReadProcFile('/proc/stat').Split([#10]) do
     if Line.StartsWith('btime ') then
@@ -530,7 +520,7 @@ begin
     Result := TTimeZone.Local.ToLocalTime(UnixToDateTime(BTime + Ticks div ClkTck));
 end;
 
-{ память, выделенная через malloc (менеджер памяти Delphi на Linux работает поверх него) }
+{ memory allocated via malloc (the Delphi memory manager on Linux works on top of it) }
 function MallocAllocated: string;
 var
   F2: TMallInfo2Func;
@@ -538,7 +528,7 @@ var
   M2: TMallInfo2;
   M1: TMallInfo;
 begin
-  // через dlsym: mallinfo2 есть только в glibc >= 2.33, прямая ссылка не даст запуститься на старых
+  // via dlsym: mallinfo2 exists only in glibc >= 2.33, a direct import would prevent start on older ones
   F2 := TMallInfo2Func(c_dlsym(nil, 'mallinfo2'));
   if Assigned(F2) then
   begin
@@ -627,7 +617,7 @@ begin
       Result := Result + 'CAP_' + CapNames[i] + ' - ON';
       Inc(Cnt);
     end;
-  // почти всё включено (root / привилегированный контейнер) - короче перечислить недостающие
+  // almost everything is enabled (root / privileged container) - shorter to list the missing ones
   if Cnt > 30 then
   begin
     Result := '';
@@ -738,7 +728,7 @@ begin
   Result := '';
   for Card in ListDir('/sys/class/drm/card*') do
   begin
-    if Pos('-', Card) > 0 then Continue; // card0-HDMI-A-1 - это разъёмы
+    if Pos('-', Card) > 0 then Continue; // card0-HDMI-A-1 are connectors
     UEvent := ReadProcFile('/sys/class/drm/' + Card + '/device/uevent');
     PciId := UpperCase(ProcValue(UEvent, 'PCI_ID', '='));
     Drv := ProcValue(UEvent, 'DRIVER', '=');
@@ -764,7 +754,7 @@ begin
   begin
     Status := ReadLine1('/sys/class/drm/' + Conn + '/status');
     if Status <> 'connected' then Continue;
-    Mode := ReadLine1('/sys/class/drm/' + Conn + '/modes'); // первая строка - текущий/предпочтительный
+    Mode := ReadLine1('/sys/class/drm/' + Conn + '/modes'); // first line is the current/preferred mode
     if Result <> '' then Result := Result + ' | ';
     Result := Result + Conn + ': ' + Mode;
   end;
@@ -920,7 +910,6 @@ end;
 
 { ================================================================= 7 Network }
 
-{ IPv4 в стиле EurekaLog: 192.168.001.001 }
 function FmtIp4(B0, B1, B2, B3: Byte): string;
 begin
   Result := Format('%.3d.%.3d.%.3d.%.3d', [B0, B1, B2, B3]);
@@ -936,7 +925,7 @@ begin
     Result := S;
 end;
 
-{ IPv6 в сжатой форме (самая длинная серия нулевых групп -> ::) }
+{ IPv6 in compressed form (the longest run of zero groups -> ::) }
 function FmtIp6(const W: array of Word): string;
 var
   i, BestStart, BestLen, CurStart, CurLen: Integer;
@@ -968,7 +957,7 @@ begin
   end;
 end;
 
-{ адрес из sockaddr; для link-local IPv6 добавляется %индекс_интерфейса, как в Windows }
+{ address from sockaddr; for link-local IPv6 %interface_index is appended, as in Windows }
 function SockAddrToStr(P: PByte; Family: Word; IfIndex: Integer): string;
 var
   W: array[0..7] of Word;
@@ -992,7 +981,7 @@ begin
       if (P[Ofs + i] and (1 shl b)) <> 0 then Inc(Result);
 end;
 
-{ шлюзы по умолчанию: 'iface' -> IPv4, 'iface/6' -> IPv6 }
+{ default gateways: 'iface' -> IPv4, 'iface/6' -> IPv6 }
 procedure LoadGateways(Gw: TDictionary<string, string>);
 var
   Line: string;
@@ -1023,7 +1012,7 @@ begin
   end;
 end;
 
-{ DNS: сначала по интерфейсу (systemd-resolved), иначе глобальные из resolv.conf }
+{ DNS: per interface first (systemd-resolved), otherwise global ones from resolv.conf }
 function DnsForLink(IfIndex: Integer; const Global: TArray<string>): TArray<string>;
 var
   Line: string;
@@ -1042,7 +1031,7 @@ var Line, Txt, S: string;
 begin
   Result := nil;
   Txt := ReadProcFile('/etc/resolv.conf');
-  // systemd-resolved: в resolv.conf только заглушка 127.0.0.53
+  // systemd-resolved: resolv.conf contains only the 127.0.0.53 stub
   if (Pos('127.0.0.53', Txt) > 0) and FileExists('/run/systemd/resolve/resolv.conf') then
     Txt := ReadProcFile('/run/systemd/resolve/resolv.conf');
   for Line in Txt.Split([#10]) do
@@ -1053,7 +1042,6 @@ begin
     end;
 end;
 
-{ первый/второй DNS нужного семейства; пустой IPv4 = 000.000.000.000, как в EurekaLog }
 function DnsN(const Servers: TArray<string>; V6: Boolean; N: Integer): string;
 var S: string; K: Integer;
 begin
@@ -1070,7 +1058,7 @@ begin
   if V6 then Result := '' else Result := FmtIp4(0, 0, 0, 0);
 end;
 
-{ DHCP: ищем файл аренды у networkd / NetworkManager / dhclient / dhcpcd }
+{ DHCP: look for a lease file of networkd / NetworkManager / dhclient / dhcpcd }
 function DhcpState(const Name: string; IfIndex: Integer): string;
 
   function AnyFile(const Mask: string): Boolean;
@@ -1166,7 +1154,7 @@ var
     Result := -1;
   end;
 
-  { строка "7.x Label : a - b - c", значения выровнены по колонкам }
+  { line "7.x Label : a - b - c", values aligned by columns }
   function PerColumnLine(const Num, Lbl: string; K: TRowKind): string;
   var q, r: Integer; S: string;
   begin
@@ -1180,7 +1168,7 @@ var
     Result := Format('  %-4s %-11s: %s', [Num, Lbl, TrimRight(S)]) + sLineBreak;
   end;
 
-  { строка, где одно значение на адаптер (растянуто на все его колонки) }
+  { line with one value per adapter (spanning all of its columns) }
   function PerAdapterLine(const Num, Lbl: string; Field: Integer): string;
   var q: Integer; S, V: string;
   begin
@@ -1199,7 +1187,7 @@ var
   end;
 
 begin
-  // 1. все интерфейсы, кроме lo, в порядке ifindex
+  // 1. all interfaces except lo, ordered by ifindex
   Ad := nil;
   Names := ListDir('/sys/class/net/*');
   for i := 0 to High(Names) do
@@ -1220,7 +1208,6 @@ begin
     LoadGateways(Gw);
     Glob := GlobalDns;
 
-    // 2. адреса: сначала собираем по семействам, потом IPv6 -> IPv4 (как в EurekaLog)
     for A := 0 to High(Ad) do
     begin
       V4Cols := nil; V6Cols := nil;
@@ -1261,7 +1248,7 @@ begin
       Ad[A].Cols := V6Cols + V4Cols;
       if Length(Ad[A].Cols) = 0 then
       begin
-        // интерфейс без адресов (отключён) - всё равно показываем
+        // interface without addresses (disconnected) - shown anyway
         C := Default(TNetCol);
         Ad[A].Cols := [C];
       end;
@@ -1272,8 +1259,8 @@ begin
     Gw.Free;
   end;
 
-  // 3. ширины колонок: по самому длинному значению колонки; ширина адаптера - сумма его колонок,
-  //    при необходимости последняя колонка расширяется под DHCP/Description/MAC
+  // 3. column widths: by the longest value in the column; adapter width = sum of its columns,
+  //    the last column is widened if needed to fit DHCP/Description/MAC
   SetLength(ColW, Length(Ad));
   SetLength(AdW, Length(Ad));
   for i := 0 to High(Ad) do
@@ -1360,7 +1347,7 @@ begin
     'Procedure/Method', 'Line'], Rows, ExceptionThreadHeader);
 end;
 
-{ остальные потоки: стек на Linux без сигналов не снять, показываем состояние }
+{ other threads: their stacks cannot be captured on Linux without signals, show their state }
 function ThreadsTable: string;
 const
   States = 'R=running S=sleeping D=disk wait T=stopped Z=zombie';
@@ -1399,7 +1386,6 @@ begin
     FormatTable(['ID', 'Name', 'State', 'Priority', 'CPU, s', 'Waiting in'], Rows);
 end;
 
-{ ID как в EurekaLog: одинаковые ошибки из одного места дают один ID }
 function ExceptionId(const ClassName: string; const Infos: TArray<TDwarfFrameInfo>): string;
 var
   H: Cardinal;
@@ -1575,7 +1561,7 @@ end;
 
 { ================================================================= Assembler }
 
-{ строка /proc/self/maps, содержащая адрес; пусто - адрес не отображён }
+{ /proc/self/maps line containing the address; empty - the address is not mapped }
 function MapsLineOf(A: UInt64): string;
 var
   Line: string;
@@ -1614,7 +1600,7 @@ begin
     Result := Result + Format('; %s (Line=%d - Offset=%d)', [Info.FuncName, Info.Line,
       Info.Line - Info.FuncLine]) + sLineBreak;
 
-  // дамп только если весь диапазон в той же читаемой области (иначе SIGSEGV)
+  // dump only if the whole range is inside the same readable region (otherwise SIGSEGV)
   RegionEnd := MapsLineOf(Start + Lines * 16 - 1);
   if (Region = '') or (Region <> MapsLineOf(Start)) or (Region <> RegionEnd) or
      (Copy(Region.Split([' '])[1], 1, 1) <> 'r') then
@@ -1634,7 +1620,7 @@ begin
       IfThen((UInt64(NativeUInt(Addr)) >= Start + UInt64(i * 16)) and
              (UInt64(NativeUInt(Addr)) < Start + UInt64(i * 16 + 16)), '  <-- EXCEPTION', '')]) + sLineBreak;
   end;
-  // дизассемблировать можно на машине разработчика тем же бинарником
+  // can be disassembled on a developer machine with the same binary
   if Info.ModulePath <> '' then
     Result := Result + sLineBreak + '; Disassemble:' + sLineBreak +
       Format('objdump -d -C -l --no-show-raw-insn --start-address=0x%s --stop-address=0x%s "%s"',
@@ -1650,7 +1636,7 @@ begin
   TMonitor.Enter(Lock);
   try
     if SInfo.Loaded then Exit;
-    // каждая группа защищена отдельно: не получилось одно - остальное есть
+    // each group is protected separately: if one fails, the rest is still there
     SafeValue('Process start', function: string begin ProcessStart := ProcessStartTime; Result := ''; end);
     SafeValue('User info', function: string begin LoadUserInfo; Result := ''; end);
     SafeValue('Computer info', function: string begin LoadComputerInfo; Result := ''; end);
@@ -1677,7 +1663,7 @@ begin
   except
     on Err: TObject do
     begin
-      // таблица не собралась - стек всё равно попадёт в отчёт сырыми адресами
+      // the table could not be built - the stack still goes into the report as raw addresses
       Stack := '  <' + ReporterError('call stack table', Err) + '>' + sLineBreak +
         '  raw addresses:' + sLineBreak + RawFramesText(Length(Frames), Frames);
       SetLength(Infos, 0);
@@ -1695,7 +1681,7 @@ begin
     TMonitor.Exit(Lock);
   end;
 
-  // короткий трейс (старый формат) - для E.StackTrace
+  // short trace (old format) - for E.StackTrace
   ShortTrace := '';
   for i := 0 to High(Frames) do
     ShortTrace := ShortTrace + DwarfBackTraceStr(Frames[i]) + sLineBreak;
@@ -1776,7 +1762,7 @@ begin
   Move(PChar(S)^, Result^, Sz);
 end;
 
-{ аварийный файл: отчёт собрать не удалось, но сырой стек и причина сохраняются }
+{ emergency file: the report could not be built, but the raw stack and the reason are saved }
 procedure WriteFailureFile(const ClsName, Msg: string; ExcAddr: Pointer;
   N: Integer; const Buf: array of Pointer; const Failure: string);
 var
@@ -1797,7 +1783,7 @@ begin
   except
     on E: TObject do
     begin
-      // даже файл не пишется - остаётся stderr
+      // even the file cannot be written - stderr is the last resort
       {$I-}
       WriteLn(ErrOutput, Txt);
       WriteLn(ErrOutput, 'Cannot write ', FileName, ': ', E.ClassName);
@@ -1820,7 +1806,7 @@ begin
 
   if InHook then
   begin
-    // исключение внутри отчётчика: только запоминаем его сырой стек
+    // exception inside the reporter: only remember its raw stack
     InnerCount := c_backtrace(@InnerFrames[0], Length(InnerFrames));
     Exit;
   end;
@@ -1832,19 +1818,19 @@ begin
   Msg := E.Message;
   N := 0;
 
-  DwarfRaiseErrors := ReporterRaiseErrors; // режим можно менять на ходу
+  DwarfRaiseErrors := ReporterRaiseErrors; // the mode can be changed at runtime
   InHook := True;
   InnerCount := 0;
   try
     try
-      // фильтр тоже под защитой: он пишет в лог и может упасть
+      // the filter is protected too: it writes to the log and may fail
       if IsIgnored(E) then Exit;
 
-      // 1. Сырой стек снимается ДО всего, что может упасть дальше
+      // 1. The raw stack is captured BEFORE everything that may fail later
       N := c_backtrace(@Buf[0], Length(Buf));
 
-      // ищем кадр, совпадающий с адресом исключения (адрес call или адрес возврата);
-      // не нашли - пропускаем фиксированное число кадров RTL
+      // find the frame matching the exception address (call address or return address);
+      // not found - skip a fixed number of RTL frames
       Start := -1;
       if ExcAddr <> nil then
         for i := 0 to N - 1 do
@@ -1865,7 +1851,7 @@ begin
         Frames[High(Frames)] := Buf[i];
       end;
 
-      // 2. Отчёт (каждая секция защищена отдельно)
+      // 2. Report (each section is protected separately)
       Report := BuildReportInternal(E, ExcAddr, Frames, Id, Cnt, Short);
 
       // 3. Запись
@@ -1882,14 +1868,14 @@ begin
       else
         WriteLog(Format('Exception %s (%s) repeated, ID=%s, count=%d', [ClsName, Msg, Id, Cnt]));
 
-      // E.StackTrace - в прежнем формате
+      // E.StackTrace - in the previous format
       Res := 'Build datetime: ' + BUILD_DATE + sLineBreak + 'Version: ' + PrgVersion + sLineBreak +
         ClsName + sLineBreak + Msg + sLineBreak + 'ID: ' + Id + sLineBreak + Short;
       Result := StrToHeap(Res);
     except
       on Err: TObject do
       begin
-        // отчёт не собрался целиком: причина + её стек в лог, аварийный файл с сырым стеком
+        // the report was not built completely: reason + its stack to the log, emergency file with the raw stack
         Failure := ReporterError('GetExceptionStackInfo', Err);
         WriteFailureFile(ClsName, Msg, ExcAddr, N, Buf, Failure);
         if Result = nil then
@@ -1934,7 +1920,7 @@ begin
 end;
 
 initialization
-  // объекты создаём ДО подключения хука
+  // objects are created BEFORE the hook is installed
   Lock := TObject.Create;
   IdCounters := TDictionary<string, Integer>.Create;
   ExeFile := ReadLinkStr('/proc/self/exe');
