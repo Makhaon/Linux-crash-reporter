@@ -1,0 +1,299 @@
+Linux exception report (DWARF)
+
+Application:
+----------------------------------------------------------------------
+  1.1   Start Date          : Sat, 19 Dec 2026 13:21:15 +0200
+  1.2   Name/Description    : Project24
+  1.3   Version Number      : 3.9.2
+  1.4   Parameters          : 
+  1.5   Compilation Date    : 2026-12-19 14:18:47
+  1.6   Up Time             : 3 second(s)
+  1.7   Elevated            : 0
+  1.8   Path                : /home/user/PAServer/scratch-dir/bornal-Ubuntu 24/Project24/Project24
+  1.9   Allocated           : 9091712 (8.67 Mb)
+  1.10  RAM                 : 79286272 (75.61 Mb); Max: 79286272 (75.61 Mb)
+  1.11  Private             : 14733312 (14.05 Mb)
+  1.12  Virtual             : 617324544 (588.73 Mb); Max: 617324544 (588.73 Mb)
+  1.13  Handles             : 23
+  1.14  Threads             : 6
+  1.15  CPU Time            : user 0.10 s, system 0.03 s
+  1.16  Priority            : nice 0
+
+Exception:
+----------------------------------------------------------------------
+  2.1   Date                : Sat, 19 Dec 2026 13:21:18 +0200
+  2.2   Address             : 000000003EEF1AD0
+  2.3   Module Name         : 
+  2.4   Module Version      : 3.9.2
+  2.5   Type                : Exception
+  2.6   Message             : Error Message!
+  2.7   ID                  : FFD16BA5
+  2.8   Count               : 1
+  2.9   Status              : New
+  2.10  Thread              : 9157 (Project24)
+
+User:
+----------------------------------------------------------------------
+  3.1   ID                  : user (uid 1000)
+  3.2   Name                : user
+  3.4   Groups              : adm, cdrom, sudo, dip, plugdev, lpadmin, lxd, sambashare, user
+  3.5   Privileges          : none
+  3.6   Admin               : sudo group member (not elevated)
+
+Computer:
+----------------------------------------------------------------------
+  5.1   Name                : user-virtual-machine
+  5.2   Total Memory        : 4055859200 (3.78 Gb)
+  5.3   Free Memory         : 2204483584 (2.05 Gb)
+  5.4   Total Disk          : n/a
+  5.5   Free Disk           : n/a
+  5.6   System Up Time      : 6 hour(s), 58 minute(s), 39 second(s)
+  5.7   Processor           : Intel(R) Core(TM) i9-14900HX (2 logical CPUs)
+  5.8   Display Mode        : card0-Virtual-1: 2560x1600; X11 DISPLAY=:1
+  5.9   Display DPI         : n/a
+  5.10  Video Card          : card0: VMware [15AD:0405] (driver vmwgfx)
+  5.11  Printer             : CUPS running, no default printer
+  5.12  Virtual Machine     : yes: VMware, Inc. VMware Virtual Platform
+  5.13  Load Average        : 0.01 0.01 0.00 1/725 9166
+  5.14  Swap                : 1073737728 (1024.00 Mb) free of 1073737728 (1024.00 Mb)
+
+Operating System:
+----------------------------------------------------------------------
+  6.1   Type                : Ubuntu 24.04.5 LTS
+  6.2   Build #             : 6.8.0-155-generic (Linux)
+  6.3   Update              : #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026
+  6.4   Language            : en_US.UTF-8
+  6.5   Charset             : UTF-8
+  6.6   Time Zone           : Europe/Vilnius (UTC+02:00)
+  6.7   glibc               : 2.39
+  6.8   Desktop             : ubuntu:GNOME x11
+
+Network:
+----------------------------------------------------------------------
+  7.1  IP Address : fe80::bf87:7f8a:1f2b:4ff5%2 - 192.168.068.128 -
+  7.2  Submask    : /64                         - 255.255.255.000 -
+  7.3  Gateway    :                             - 000.000.000.000 -
+  7.4  DNS 1      :                             - 192.168.068.001 -
+  7.5  DNS 2      :                             - 000.000.000.000 -
+  7.6  DHCP       : OFF                                           - OFF
+  7.7  Description: ens33: Ethernet (e1000 8086:100F), 1000 Mb/s  - [UNPLGGD] wgclient_ubun22: wireguard
+  7.8  MAC        : 00:0c:29:52:ed:11                             -
+
+Call Stack Information:
+----------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------------------------
+|Address         |Module           |Offset          |Source                |Unit              |Class            |Procedure/Method|Line    |
+-------------------------------------------------------------------------------------------------------------------------------------------
+|*Exception Thread: ID=9157; Parent=9157; Priority=0                                                                                      |
+|Class=TExternalThread; Name=Project24; Main=Yes                                                                                          |
+-------------------------------------------------------------------------------------------------------------------------------------------
+|00000000007F4A53|Project24        |00000000005F4A53|Unit27.pas            |Unit27            |TForm27          |Button1Click    |30[1]   |
+|000000000061D303|Project24        |000000000041D303|FMX.Controls.pas      |FMX.Controls      |TControl         |Click           |4523[2] |
+|0000000000695172|Project24        |0000000000495172|FMX.StdCtrls.pas      |FMX.StdCtrls      |TCustomButton    |Click           |4292[1] |
+|000000000061D6FF|Project24        |000000000041D6FF|FMX.Controls.pas      |FMX.Controls      |TControl         |MouseClick      |4694[3] |
+|0000000000793A44|Project24        |0000000000593A44|FMX.Forms.pas         |FMX.Forms         |TCommonCustomForm|MouseUp         |3932[20]|
+|0000000000734E36|Project24        |0000000000534E36|FMX.Platform.Linux.pas|FMX.Platform.Linux|                 |FmuxMotion      |395[36] |
+|000071C4B331E83E|libfmux-1.0dev.so|000000000006583E|                      |                  |                 |                |        |
+-------------------------------------------------------------------------------------------------------------------------------------------
+
+Running Threads (R=running S=sleeping D=disk wait T=stopped Z=zombie):
+--------------------------------------------------------------
+|ID   |Name        |State|Priority|CPU, s|Waiting in         |
+--------------------------------------------------------------
+|*9157|Project24   |R    |0       |0.12  |                   |
+|9158 |pool-spawner|S    |0       |0.00  |futex_wait_queue   |
+|9159 |gmain       |S    |0       |0.00  |do_poll.constprop.0|
+|9160 |gdbus       |S    |0       |0.00  |do_poll.constprop.0|
+|9161 |threaded-ml |S    |0       |0.00  |do_poll.constprop.0|
+|9162 |Project24   |S    |0       |0.00  |futex_wait_queue   |
+--------------------------------------------------------------
+
+Modules Information:
+----------------------------------------------------------------------
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+|Handle          |Name                                         |Version  |Size    |Modified           |Build ID                                |Path                                                      |
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+|0000000000200000|Project24                                    |3.9.2    |47033272|2026-12-19 14:20:57|e124d31892b2415da72d03e909eab831a2c5ca68|/home/user/PAServer/scratch-dir/bornal-Ubuntu 24/Project24/|
+|000071C4B00B2000|libfmux-1.0dev.so                            |         |1233760 |2026-12-19 13:21:15|                                        |/home/user/.fmxlinux/                                     |
+|000071C4B01E0000|NotoSans-Regular.ttf                         |         |512672  |2020-12-26 05:01:22|                                        |/usr/share/fonts/truetype/noto/                           |
+|000071C4B02DC000|a4e60e8d1e10d2fdff3fe3037a1845fb-le64.cache-9|         |54136   |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B02EA000|2300eef321c393bfd76478a5c0e95b23-le64.cache-9|         |382064  |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B0348000|2151c34eae6ab8b65f2db52eba5f75d1-le64.cache-9|         |34472   |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B0351000|14a5e22175779b556eaa434240950366-le64.cache-9|         |5392    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B0353000|660208299946a285a940457d1287da33-le64.cache-9|         |1992    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B0354000|4f3e3037c9980c83b53a9351efadef62-le64.cache-9|         |4424    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B0356000|0bd3dc0958fa2205aaaa8ebb13e2872b-le64.cache-9|         |478896  |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B03CB000|def309198bfa603429122923fa2bb2d4-le64.cache-9|         |18784   |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B03D0000|b872e6e592da6075ffa4ab0a1fcc0c75-le64.cache-9|         |2064    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B03D1000|f6d4eedfaab2589bde49f7a3ff831d22-le64.cache-9|         |2104    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B03D2000|589f83ef4c36d296ce6e1c846f468f08-le64.cache-9|         |2168    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B03D3000|bab58bb527bb656aaa9f116d68a48d89-le64.cache-9|         |2072    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B03D4000|2171a34dccabdb6bcbbc728186263178-le64.cache-9|         |1984    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B03D5000|c5c45a61289222e0d30b1a26ef4effbe-le64.cache-9|         |2000    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B03D6000|aec30016f93e1b46d1a973dce0d74068-le64.cache-9|         |1992    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B03D7000|3f589640d34b7dc9042c8d453f7c8b9c-le64.cache-9|         |2080    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B03D8000|16c2fda60d1b4b719f4b3d06fd951d25-le64.cache-9|         |2328    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B03D9000|3047814df9a2f067bd2d96a2b9c36e5a-le64.cache-9|         |30432   |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B03E1000|d52a8644073d54c13679302ca1180695-le64.cache-9|         |90632   |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B03F8000|7ab2eb8330e5664a2b0e875ad8d37ad9-le64.cache-9|         |27064   |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B03FF000|f259c2cffa685e28062317905db73c4a-le64.cache-9|         |10128   |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B0402000|d589a48862398ed80a3d6066f4f56f4c-le64.cache-9|         |21080   |2026-05-21 23:58:50|                                        |/var/cache/fontconfig/                                    |
+|000071C4B0408000|6cc790b63b123a6a96ee260fcdad32a9-le64.cache-9|         |62112   |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B0418000|9b89f8e3dae116d678bbf48e5f21f69b-le64.cache-9|         |68800   |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B0C2A000|libmp3lame.so.0.0.0                          |0.0.0    |297032  |2024-04-08 19:01:02|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B0CA0000|libmpg123.so.0.48.2                          |0.48.2   |376344  |2024-11-04 20:26:15|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B0CFC000|libopus.so.0.9.0                             |0.9.0    |387368  |2024-04-08 19:14:57|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B0D5B000|libvorbisenc.so.2.0.12                       |2.0.12   |694408  |2024-04-08 19:08:48|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B0E06000|libFLAC.so.12.1.0                            |12.1.0   |407648  |2024-03-31 02:58:35|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B0E6A000|libapparmor.so.1.17.2                        |1.17.2   |84864   |2026-09-18 20:52:55|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B0E7F000|libasyncns.so.0.3.1                          |0.3.1    |26616   |2024-04-08 19:01:40|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B0E87000|libX11-xcb.so.1.0.0                          |1.0.0    |14024   |2026-10-08 14:13:19|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B0E8C000|libsndfile.so.1.0.37                         |1.0.37   |549960  |2026-12-07 09:59:06|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B0F15000|libpulsecommon-16.1.so                       |         |510288  |2024-12-10 10:35:27|82dfc4ce53324422f1e5b60c383afc15cea53a63|/usr/lib/x86_64-linux-gnu/pulseaudio/                     |
+|000071C4B0F93000|libpulse.so.0.24.2                           |0.24.2   |326856  |2024-12-10 10:35:27|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B0FE4000|a48eab177a16e4f3713381162db2f3e9-le64.cache-9|         |1992    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B0FE5000|564b2e68ac9bc4e36a6f7f6d6125ec1c-le64.cache-9|         |2000    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B0FE6000|e13b20fdb08344e0e664864cc2ede53d-le64.cache-9|         |66472   |2026-05-21 23:55:08|                                        |/var/cache/fontconfig/                                    |
+|000071C4B13F7000|mime.cache                                   |         |162704  |2026-10-06 09:18:25|                                        |/usr/share/mime/                                          |
+|000071C4B141F000|libogg.so.0.8.5                              |0.8.5    |34808   |2024-04-08 19:06:10|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B1429000|libvorbis.so.0.4.9                           |0.4.9    |182344  |2024-04-08 19:08:48|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B1457000|libltdl.so.7.3.2                             |7.3.2    |39368   |2024-04-08 19:07:55|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B1462000|libtdb.so.1.4.10                             |1.4.10   |96416   |2024-04-08 19:20:50|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B147B000|libvorbisfile.so.3.3.8                       |3.3.8    |34808   |2024-04-08 19:08:48|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B1485000|libcanberra.so.0.2.5                         |0.2.5    |71992   |2024-04-07 10:16:08|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B1498000|da43223dd54fb3bb4243ae19d4b583b2-le64.cache-9|         |2656    |2026-10-06 09:18:26|                                        |/var/cache/fontconfig/                                    |
+|000071C4B1499000|370e5b74bf5dafc30834de68e24a87a4-le64.cache-9|         |3624    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B149A000|libcanberra-pulse.so                         |         |30712   |2024-04-07 10:16:08|0a1af6cc3262c97287fa314a119352d2cfb152bd|/usr/lib/x86_64-linux-gnu/libcanberra-0.30/               |
+|000071C4B2CAE000|libgvfscommon.so                             |         |260328  |2026-10-05 19:44:14|40181e087eb85da5747f1bce295cbfedc6eb18a8|/usr/lib/x86_64-linux-gnu/gvfs/                           |
+|000071C4B2CEF000|libgvfsdbus.so                               |         |207352  |2026-10-05 19:44:14|c1056a1339b04c77959e74f24569441518109a7a|/usr/lib/x86_64-linux-gnu/gio/modules/                    |
+|000071C4B2D22000|gtk.gresource                                |         |735826  |2024-04-18 20:06:05|                                        |/usr/share/themes/Yaru/gtk-3.0/                           |
+|000071C4B2DD6000|libgstapp-1.0.so.0.2402.0                    |0.2402.0 |88528   |2026-12-16 05:42:58|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B2DEC000|libgstbase-1.0.so.0.2402.0                   |0.2402.0 |542168  |2026-12-16 10:17:38|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B2E71000|libelf-0.190.so                              |         |121560  |2026-11-25 16:17:39|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B2E90000|libdw-0.190.so                               |         |737696  |2026-11-25 16:17:39|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B2F44000|libunwind.so.8.0.1                           |8.0.1    |63776   |2024-10-02 15:40:51|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B2F5F000|libgstreamer-1.0.so.0.2402.0                 |0.2402.0 |1379640 |2026-12-16 10:17:38|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B30F2000|libGLX.so.0.0.0                              |0.0.0    |137792  |2024-04-08 19:04:01|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B3125000|libGLdispatch.so.0.0.0                       |0.0.0    |719304  |2024-04-08 19:04:01|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B31DD000|libGL.so.1.7.0                               |1.7.0    |547136  |2024-04-08 19:04:01|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B3264000|6b2c5944714ca7831b25bed9e85cb5c8-le64.cache-9|         |2168    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B3265000|674d1711f2d1d2a09646eb0bdcadee49-le64.cache-9|         |11256   |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B3268000|libcanberra-gtk3.so.0.1.9                    |0.1.9    |22520   |2024-04-07 10:16:08|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B326F000|libcanberra-gtk3-module.so                   |         |26696   |2024-04-07 10:16:08|                                        |/usr/lib/x86_64-linux-gnu/gtk-3.0/modules/                |
+|000071C4B32AF000|libgthread-2.0.so.0.8000.0                   |0.8000.0 |14488   |2026-09-23 18:16:18|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B32B4000|libdl.so.2                                   |2        |14408   |2026-12-02 20:34:46|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B33F5000|libgpg-error.so.0.34.0                       |0.34.0   |149760  |2024-10-02 15:40:50|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B341A000|libmd.so.0.1.0                               |0.1.0    |55536   |2024-10-02 15:40:50|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B3429000|libzstd.so.1.5.5                             |1.5.5    |755864  |2026-12-05 09:28:09|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B34E3000|liblzma.so.5.4.5                             |5.4.5    |202904  |2026-10-09 18:54:11|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B3515000|liblz4.so.1.9.4                              |1.9.4    |137440  |2024-08-09 05:33:21|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B3537000|libgcrypt.so.20.4.3                          |20.4.3   |1345072 |2026-08-24 21:06:29|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B3680000|libcap.so.2.66                               |2.66     |51536   |2026-04-09 18:04:27|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B368D000|libbsd.so.0.12.1                             |0.12.1   |80888   |2024-10-02 15:40:50|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B36A3000|libbrotlicommon.so.1.1.0                     |1.1.0    |141640  |2026-10-25 20:49:57|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B36C6000|libsystemd.so.0.38.0                         |0.38.0   |910592  |2026-10-15 18:58:12|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B37A6000|libXdmcp.so.6.0.0                            |6.0.0    |26776   |2024-04-08 19:09:38|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B37AE000|libbrotlidec.so.1.1.0                        |1.1.0    |51512   |2026-10-25 20:49:57|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B37BC000|libbz2.so.1.0.4                              |1.0.4    |78944   |2026-08-27 07:05:50|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B37D0000|libblkid.so.1.1.0                            |1.1.0    |236592  |2026-11-23 21:53:04|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B380B000|libdbus-1.so.3.32.4                          |3.32.4   |317752  |2026-12-03 20:59:37|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B385A000|libatspi.so.0.0.1                            |0.0.1    |235904  |2024-04-08 17:37:40|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B3894000|libjpeg.so.8.2.2                             |8.2.2    |534592  |2024-04-08 19:04:50|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B3917000|libexpat.so.1.9.1                            |1.9.1    |190728  |2026-12-07 18:13:40|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B3946000|libpixman-1.so.0.42.2                        |0.42.2   |710832  |2024-04-08 19:15:36|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B39F5000|libxcb-render.so.0.0.0                       |0.0.0    |55528   |2024-04-18 17:21:22|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B3A04000|libxcb.so.1.1.0                              |1.1.0    |162392  |2024-04-18 17:21:22|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B3A2D000|libpng16.so.16.43.0                          |16.43.0  |223304  |2026-10-06 00:37:18|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B3A65000|libfreetype.so.6.20.1                        |6.20.1   |833608  |2026-10-05 17:43:12|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B3B31000|libmount.so.1.1.0                            |1.1.0    |309960  |2026-11-23 21:53:04|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B3B7E000|libX11.so.6.4.0                              |6.4.0    |1302184 |2026-10-08 14:13:19|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B3CBC000|libepoxy.so.0.0.0                            |0.0.0    |1189616 |2024-04-08 19:02:56|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B3DDF000|libcairo.so.2.11800.0                        |2.11800.0|1321832 |2024-04-16 16:33:30|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B3F23000|libharfbuzz.so.0.60830.0                     |0.60830.0|1101752 |2026-12-04 00:16:40|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B4030000|libgio-2.0.so.0.8000.0                       |0.8000.0 |1887632 |2026-09-23 18:16:18|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B4200000|libgtk-3.so.0.2409.32                        |0.2409.32|8156632 |2025-01-27 21:56:56|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B49CD000|d5178ab6d91b49bf20a416737dcea9e8-le64.cache-9|         |2024    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B49CE000|551ecf3b0e8b0bca0f25c0944f561853-le64.cache-9|         |2072    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B49CF000|libpthread.so.0                              |0        |14408   |2026-12-02 20:34:46|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B49D4000|libXau.so.6.0.0                              |6.0.0    |18696   |2024-04-08 19:09:11|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B49DA000|libgraphite2.so.3.2.1                        |3.2.1    |149776  |2026-06-16 01:38:43|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B4A00000|libicui18n.so.74.2                           |74.2     |3455304 |2026-12-06 03:43:48|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B4D4E000|550f3886151c940c12a5ed35f6a00586-le64.cache-9|         |5960    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B4D50000|8a687c406b77f27d99abfeeba937fcce-le64.cache-9|         |1992    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B4D51000|libdatrie.so.1.4.0                           |1.4.0    |30792   |2024-04-08 19:02:23|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B4D5A000|libXrender.so.1.3.0                          |1.3.0    |43600   |2026-11-24 09:26:55|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B4D66000|libpcre2-8.so.0.11.2                         |0.11.2   |625344  |2026-10-16 01:21:33|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B4E00000|libstdc++.so.6.0.33                          |6.0.33   |2592224 |2026-12-09 16:00:56|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B507E000|3f7329c5293ffd510edef78f73874cfd-le64.cache-9|         |3568    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B507F000|libthai.so.0.3.1                             |0.3.1    |41152   |2024-04-08 19:07:44|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B508A000|libselinux.so.1                              |1        |174472  |2024-10-02 15:40:52|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B50B7000|libglib-2.0.so.0.8000.0                      |0.8000.0 |1343056 |2026-09-23 18:16:18|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B5200000|libicudata.so.74.2                           |74.2     |30795392|2026-12-06 03:43:48|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B6F60000|9847559ead66962bfc5feeee9f80d7a0-le64.cache-9|         |4144    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B6F62000|libxcb-shm.so.0.0.0                          |0.0.0    |14552   |2024-04-18 17:21:22|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B6F67000|libz.so.1.3                                  |1.3      |113000  |2026-10-21 23:56:17|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B6F83000|libffi.so.8.1.4                              |8.1.4    |47672   |2024-04-08 19:03:37|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B6F8F000|libXinerama.so.1.0.0                         |1.0.0    |14616   |2024-04-08 19:09:56|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B6F94000|libXrandr.so.2.2.0                           |2.2.0    |47504   |2024-04-08 19:10:09|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B6FA1000|libXcomposite.so.1.0.0                       |1.0.0    |14464   |2024-04-08 19:09:20|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B6FA6000|libXdamage.so.1.1.0                          |1.1.0    |14488   |2024-04-08 19:09:32|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B6FAB000|libXcursor.so.1.0.2                          |1.0.2    |43464   |2024-04-08 19:09:26|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B6FB7000|libxkbcommon.so.0.0.0                        |0.0.0    |293432  |2024-04-08 19:09:59|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B7000000|libicuuc.so.74.2                             |74.2     |2140336 |2026-12-06 03:43:48|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B720D000|6afa1bb216ce958c1589e297e8008489-le64.cache-9|         |12952   |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B7211000|libXext.so.6.4.0                             |6.4.0    |77512   |2024-04-08 19:09:40|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B7225000|libwayland-cursor.so.0.22.0                  |0.22.0   |35352   |2024-04-08 19:21:56|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B722F000|libwayland-client.so.0.22.0                  |0.22.0   |64776   |2024-04-08 19:21:56|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B723F000|libatk-bridge-2.0.so.0.0.0                   |0.0.0    |243912  |2024-04-08 17:37:40|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B727B000|libXi.so.6.1.0                               |6.1.0    |80416   |2026-12-08 22:12:17|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B728F000|libatk-1.0.so.0.25209.1                      |0.25209.1|170064  |2024-04-08 17:37:40|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B72B9000|libgdk_pixbuf-2.0.so.0.4200.10               |0.4200.10|186744  |2026-12-15 18:30:57|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B72E7000|libfribidi.so.0.4.0                          |0.4.0    |121144  |2024-04-08 18:57:48|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B7305000|libgdk-3.so.0.2409.32                        |0.2409.32|1022416 |2025-01-27 21:56:56|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B7400000|locale-archive                               |         |8310944 |2026-12-09 10:01:24|                                        |/usr/lib/locale/                                          |
+|000071C4B7BEE000|22368d551a680bfe5a62c02760edf4ea-le64.cache-9|         |1928    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B7BEF000|4d9c95eba1cb85bbcf2878543262124a-le64.cache-9|         |2344    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B7BF0000|85e0a52ce643a7ba2ae53e5d6949cead-le64.cache-9|         |1888    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B7BF1000|libwayland-egl.so.1.22.0                     |1.22.0   |14344   |2024-04-08 19:21:56|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B7BF6000|libXfixes.so.3.1.0                           |3.1.0    |26800   |2024-04-08 19:09:44|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B7BFE000|libfontconfig.so.1.12.1                      |1.12.1   |325712  |2024-03-31 02:59:34|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B7C4F000|libpango-1.0.so.0.5200.1                     |0.5200.1 |438008  |2026-12-11 16:16:50|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B7D17000|libm.so.6                                    |6        |952616  |2026-12-02 20:34:46|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B7E00000|libc.so.6                                    |6        |2125328 |2026-12-02 20:34:46|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B8012000|49f0de54bdd920fe4f0dfd4cbac43e6b-le64.cache-9|         |2320    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B8013000|f6e6e0a5c3d2f6ae0c0c2e0ecd42a997-le64.cache-9|         |1896    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B8014000|libcairo-gobject.so.2.11800.0                |2.11800.0|42920   |2024-04-16 16:33:30|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B8020000|libpangoft2-1.0.so.0.5200.1                  |0.5200.1 |108536  |2026-12-11 16:16:50|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B803B000|libpangocairo-1.0.so.0.5200.1                |0.5200.1 |67712   |2026-12-11 16:16:50|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B804C000|libgobject-2.0.so.0.8000.0                   |0.8000.0 |399752  |2026-09-23 18:16:18|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B80AF000|libgmodule-2.0.so.0.8000.0                   |0.8000.0 |22736   |2026-09-23 18:16:18|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B80B8000|libgcc_s.so.1                                |1        |183024  |2026-12-09 16:00:56|                                        |/usr/lib/x86_64-linux-gnu/                                |
+|000071C4B80E6000|4b2eda6bb976bda485cb2176619421d5-le64.cache-9|         |2072    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B80E7000|c277e94e32b20404286a1ddafa5a80f0-le64.cache-9|         |1976    |2026-05-21 23:52:06|                                        |/var/cache/fontconfig/                                    |
+|000071C4B80E8000|gtk30.mo                                     |         |3328    |2026-09-07 10:15:20|                                        |/usr/share/locale-langpack/en/LC_MESSAGES/                |
+|000071C4B80E9000|UTF-16.so                                    |         |22736   |2026-12-02 20:34:46|080f942c4d55711d01b171579f90e8401a50b787|/usr/lib/x86_64-linux-gnu/gconv/                          |
+|000071C4B80F0000|gconv-modules.cache                          |         |27028   |2026-12-02 20:34:46|                                        |/usr/lib/x86_64-linux-gnu/gconv/                          |
+|000071C4B80FB000|ld-linux-x86-64.so.2                         |2        |236616  |2026-12-02 20:34:46|                                        |/usr/lib/x86_64-linux-gnu/                                |
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Process Information:
+----------------------------------------------------------------------
+  9.1   PID / PPID          : 9157 / 4738 (paserver)
+  9.2   Command line        : /home/user/PAServer/scratch-dir/bornal-Ubuntu 24/Project24/Project24
+  9.3   Working dir         : /home/user/PAServer/scratch-dir/bornal-Ubuntu 24/Project24
+  9.4   cgroup / unit       : /user.slice/user-1000.slice/user@1000.service/app.slice/app-org.gnome.Terminal.slice/vte-spawn-c5a8194f-fcf5-4c73-b260-e13b893cb706.scope
+  9.5   Max open files      : 1024 1048576 files (soft hard unit)
+  9.6   Max stack size      : 8388608 unlimited bytes (soft hard unit)
+  9.7   Max core size       : 0 unlimited bytes (soft hard unit)
+
+Assembler Information:
+----------------------------------------------------------------------
+; Region: 3ed55000-3f7d2000 rw-p 00000000 00:00 0                                  [heap]
+
+Memory Dump:
+000000003EEF1AB0: 02 00 00 00 07 01 01 00 00 00 00 00 00 02 00 01  ................
+000000003EEF1AC0: 00 00 00 00 00 00 00 00 08 6F E9 3E 00 00 00 00  .........o.>....
+000000003EEF1AD0: 08 6F E9 3E 00 00 00 00 08 6F E9 3E 00 00 00 00  .o.>.....o.>....  <-- EXCEPTION
+000000003EEF1AE0: 00 BB 91 43 00 7B 5F 43 00 BB 91 43 00 7B 5F 43  ...C.{_C...C.{_C
+000000003EEF1AF0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ................
+000000003EEF1B00: 00 00 00 00 00 00 00 00 A0 83 F0 3E 00 00 00 00  ...........>....
