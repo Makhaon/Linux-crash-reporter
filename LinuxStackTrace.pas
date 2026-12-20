@@ -65,8 +65,15 @@ var
 implementation
 
 uses
-  System.Classes, System.IOUtils, System.StrUtils, System.SyncObjs, System.Math,
-  System.DateUtils, System.TimeSpan, System.Generics.Collections, System.Generics.Defaults,
+  System.Classes,
+  System.IOUtils,
+  System.StrUtils,
+  System.SyncObjs,
+  System.Math,
+  System.DateUtils,
+  System.TimeSpan,
+  System.Generics.Collections,
+  System.Generics.Defaults,
   Posix.Base,
   Posix.Unistd,
   DwarfLineInfo;
@@ -1321,7 +1328,8 @@ begin
       IfThen(TThread.CurrentThread.ThreadID = MainThreadID, 'Yes', 'No')])];
 end;
 
-function StackTable(const Frames: array of Pointer; out Infos: TArray<TDwarfFrameInfo>): string;
+function StackTable(const Frames: array of Pointer; ExactFirst: Boolean;
+  out Infos: TArray<TDwarfFrameInfo>): string;
 var
   Rows: TArray<TArray<string>>;
   i: Integer;
@@ -1331,7 +1339,8 @@ begin
   SetLength(Rows, Length(Frames));
   for i := 0 to High(Frames) do
   begin
-    DwarfResolveFrame(Frames[i], True, Infos[i]);
+    // the first frame after SignalConverter is the exact faulting PC, not a return address
+    DwarfResolveFrame(Frames[i], not (ExactFirst and (i = 0)), Infos[i]);
     DwarfSplitName(Infos[i].FuncName, Infos[i].FileName, U, C, P);
     if Infos[i].Error <> '' then P := P + ' <error: ' + Infos[i].Error + '>';
     L := '';
@@ -1648,7 +1657,7 @@ begin
 end;
 
 function BuildReportInternal(E: Exception; ExceptAddr: Pointer;
-  const Frames: array of Pointer; out Id: string; out Count: Integer;
+  const Frames: array of Pointer; ExactFirst: Boolean; out Id: string; out Count: Integer;
   out ShortTrace: string): string;
 var
   Infos: TArray<TDwarfFrameInfo>;
@@ -1659,7 +1668,7 @@ begin
   ClsName := E.ClassName;
   Msg := E.Message;
   try
-    Stack := StackTable(Frames, Infos);
+    Stack := StackTable(Frames, ExactFirst, Infos);
   except
     on Err: TObject do
     begin
@@ -1684,9 +1693,9 @@ begin
   // short trace (old format) - for E.StackTrace
   ShortTrace := '';
   for i := 0 to High(Frames) do
-    ShortTrace := ShortTrace + DwarfBackTraceStr(Frames[i]) + sLineBreak;
+    ShortTrace := ShortTrace + DwarfBackTraceStr(Frames[i], not (ExactFirst and (i = 0))) + sLineBreak;
 
-  DwarfResolveFrame(ExceptAddr, True, AddrInfo);
+  DwarfResolveFrame(ExceptAddr, not ExactFirst, AddrInfo);
   AddrStr := Hex16(UInt64(NativeUInt(ExceptAddr)));
   if AddrInfo.FuncName <> '' then AddrStr := AddrStr + ' ' + AddrInfo.FuncName;
   if AddrInfo.Line > 0 then AddrStr := AddrStr + ' line ' + IntToStr(AddrInfo.Line) + ' of ' + AddrInfo.FileName;
@@ -1729,7 +1738,7 @@ function BuildExceptionReport(E: Exception; ExceptAddr: Pointer;
   const Frames: array of Pointer): string;
 var Id, Short: string; Cnt: Integer;
 begin
-  Result := BuildReportInternal(E, ExceptAddr, Frames, Id, Cnt, Short);
+  Result := BuildReportInternal(E, ExceptAddr, Frames, False, Id, Cnt, Short);
 end;
 
 { ====================================================================== Hook }
@@ -1793,11 +1802,59 @@ begin
   end;
 end;
 
+{ Frames of the exception machinery: this hook, Exception.RaisingException, the RTL raise
+  routines and the signal converter of hardware exceptions. }
+function IsRaiseMachinery(const Info: TDwarfFrameInfo; out IsSignal: Boolean): Boolean;
+var
+  U, C, P: string;
+begin
+  DwarfSplitName(Info.FuncName, Info.FileName, U, C, P);
+  IsSignal := SameText(P, 'SignalConverter');
+  Result := IsSignal or
+    SameText(Info.FileName, 'LinuxStackTrace.pas') or     // this unit
+    SameText(U, 'System.Internal.ExcUtils') or            // signal -> exception conversion
+    MatchText(P, ['RaisingException', 'RaiseExceptObject', 'RaiseOuterException',
+      'ThrowOuterException', '_RaiseExcept', '_RaiseAtExcept', '_InternalRaiseAtExcept',
+      '_RaiseAgain', '_RaiseExceptObject', '_InternalRaiseExcept', 'RaiseExceptionObject']);
+end;
+
+{ Index of the first frame after the last frame of the exception machinery, -1 if the
+  frames cannot be recognized (no debug info). ExactFirst = the exception came from a
+  signal: that frame is the faulting instruction itself, not a return address. }
+function FindFirstUserFrame(const Buf: array of Pointer; N: Integer; out ExactFirst: Boolean): Integer;
+const
+  MaxScan = 24; // the machinery is always at the top of the stack
+var
+  i, Last: Integer;
+  Info: TDwarfFrameInfo;
+  Sig, LastSig, Known: Boolean;
+begin
+  Result := -1;
+  ExactFirst := False;
+  Last := -1;
+  LastSig := False;
+  Known := False;
+  for i := 0 to Min(N, MaxScan) - 1 do
+  begin
+    DwarfResolveFrame(Buf[i], True, Info);
+    if Info.FuncName <> '' then Known := True;
+    if IsRaiseMachinery(Info, Sig) then
+    begin
+      Last := i;
+      LastSig := Sig;
+    end;
+  end;
+  if (not Known) or (Last < 0) or (Last + 1 >= N) then Exit;
+  Result := Last + 1;
+  ExactFirst := LastSig;
+end;
+
 function GetExceptionStackInfo(P: PExceptionRecord): Pointer;
 var
   Buf: array[0..127] of Pointer;
   Frames: TArray<Pointer>;
   N, Start, i, Cnt: Integer;
+  ExactFirst: Boolean;
   E: Exception;
   ExcAddr: Pointer;
   Report, Short, Id, FileName, Res, ClsName, Msg, Failure: string;
@@ -1830,9 +1887,14 @@ begin
       // 1. The raw stack is captured BEFORE everything that may fail later
       N := c_backtrace(@Buf[0], Length(Buf));
 
-      // find the frame matching the exception address (call address or return address);
-      // not found - skip a fixed number of RTL frames
-      Start := -1;
+      // 2. Where does the user code start? The number of RTL frames between raise and
+      //    this hook varies (raise / raise in except / hardware exception via SignalConverter),
+      //    so the frames of the exception machinery are recognized by function name.
+      Start := FindFirstUserFrame(Buf, N, ExactFirst);
+      if Start >= 0 then
+        ExcAddr := Buf[Start]
+      else
+      // no debug info: match by exception address, otherwise skip a fixed number of frames
       if ExcAddr <> nil then
         for i := 0 to N - 1 do
           if (NativeUInt(Buf[i]) >= NativeUInt(ExcAddr)) and
@@ -1844,6 +1906,7 @@ begin
       if Start < 0 then
       begin
         Start := DefaultSkip;
+        ExactFirst := False;
         // P.ExceptionAddress is not reliable on Linux (Delphi 12 puts e.g. $8 there):
         // if it does not match any frame, the top reported frame is the exception address
         if N > 0 then ExcAddr := Buf[Min(Start, N - 1)];
@@ -1857,10 +1920,10 @@ begin
         Frames[High(Frames)] := Buf[i];
       end;
 
-      // 2. Report (each section is protected separately)
-      Report := BuildReportInternal(E, ExcAddr, Frames, Id, Cnt, Short);
+      // 3. Report (each section is protected separately)
+      Report := BuildReportInternal(E, ExcAddr, Frames, ExactFirst, Id, Cnt, Short);
 
-      // 3. Writing
+      // 4. Writing
       if Cnt <= MaxReportsPerId then
       begin
         FileName := ClsName + '_' + Id + '.txt';
