@@ -1699,7 +1699,8 @@ begin
     Section('Exception') +
     Item('2.1', 'Date', FmtDate(Now)) +
     Item('2.2', 'Address', AddrStr) +
-    Item('2.3', 'Module Name', AddrInfo.ModuleName) +
+    Item('2.3', 'Module Name', IfThen(AddrInfo.ModuleName <> '', AddrInfo.ModuleName,
+      ExtractFileName(ExeFile) + ' (address is outside of loaded modules)')) +
     Item('2.4', 'Module Version', PrgVersion) +
     Item('2.5', 'Type', ClsName) +
     Item('2.6', 'Message', Msg) +
@@ -1840,8 +1841,13 @@ begin
             Start := i;
             Break;
           end;
-      if Start < 0 then Start := DefaultSkip;
-      if (ExcAddr = nil) and (N > 0) then ExcAddr := Buf[Min(Start, N - 1)];
+      if Start < 0 then
+      begin
+        Start := DefaultSkip;
+        // P.ExceptionAddress is not reliable on Linux (Delphi 12 puts e.g. $8 there):
+        // if it does not match any frame, the top reported frame is the exception address
+        if N > 0 then ExcAddr := Buf[Min(Start, N - 1)];
+      end;
 
       SetLength(Frames, 0);
       for i := Start to N - 1 do
@@ -1854,7 +1860,7 @@ begin
       // 2. Report (each section is protected separately)
       Report := BuildReportInternal(E, ExcAddr, Frames, Id, Cnt, Short);
 
-      // 3. Запись
+      // 3. Writing
       if Cnt <= MaxReportsPerId then
       begin
         FileName := ClsName + '_' + Id + '.txt';

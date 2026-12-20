@@ -2056,6 +2056,7 @@ procedure CaptureFrom(ExceptAddr: Pointer; MaxFrames: Integer; var R: TRawStack)
 var
   Buf: array[0..255] of Pointer;
   N, S, i: Integer;
+  Loc: TModLoc;
 begin
   R.Count := 0;
   if MaxFrames > MaxRawFrames then MaxFrames := MaxRawFrames;
@@ -2063,11 +2064,18 @@ begin
   S := -1;
   if ExceptAddr <> nil then
     for i := 0 to N - 1 do
-      if Buf[i] = ExceptAddr then begin S := i; Break; end;
+      // call address or return address of the raising instruction
+      if (NativeUInt(Buf[i]) >= NativeUInt(ExceptAddr)) and
+         (NativeUInt(Buf[i]) - NativeUInt(ExceptAddr) <= 16) then
+      begin
+        S := i;
+        Break;
+      end;
   if S < 0 then
   begin
-    // not found: exception address first, then the current stack
-    if ExceptAddr <> nil then
+    // not found: exception address first (only if it is a real code address -
+    // P.ExceptionAddress on Linux may contain garbage like $8), then the current stack
+    if (ExceptAddr <> nil) and LocateModule(ExceptAddr, Loc) then
     begin
       R.Frames[0] := ExceptAddr;
       R.Count := 1;
