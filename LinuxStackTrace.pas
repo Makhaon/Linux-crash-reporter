@@ -1804,13 +1804,28 @@ end;
 
 { Frames of the exception machinery: this hook, Exception.RaisingException, the RTL raise
   routines and the signal converter of hardware exceptions. }
+const
+  RuntimeErrorHelpers: array[0..22] of string = (
+    'system.errorat', 'system.error', 'system._runerror',
+    'system._intover', 'system._intdivbyzero', 'system._bounderr', 'system._rangeerr', 'system._iotest',
+    'system._asclass', 'system._intfcast', 'system._abstracterror', 'system._assert',
+    'system._dynarrayrangeerror', 'system._ustrrangeerror', 'system._outofmemerror',
+    'system.sysutils.errorhandler', 'sysutils.errorhandler',
+    'system.sysutils.asserterrorhandler', 'sysutils.asserterrorhandler',
+    'system.sysutils.abstracterrorhandler', 'sysutils.abstracterrorhandler',
+    'system.sysutils.raiseexceptobject', 'system.internal.excutils.signalconverter');
+
 function IsRaiseMachinery(const Info: TDwarfFrameInfo; out IsSignal: Boolean): Boolean;
 var
-  U, C, P: string;
+  U, C, P, Q: string;
+  i: Integer;
 begin
   DwarfSplitName(Info.FuncName, Info.FileName, U, C, P);
-  IsSignal := SameText(P, 'SignalConverter');
-  Result := IsSignal or
+  Q := LowerCase(Info.FuncName);
+  i := Pos('+$', Q); // dladdr form 'name+$offset'
+  if i > 0 then SetLength(Q, i - 1);
+  IsSignal := SameText(P, 'SignalConverter') or Q.EndsWith('.signalconverter');
+  Result := IsSignal or MatchStr(Q, RuntimeErrorHelpers) or
     SameText(Info.FileName, 'LinuxStackTrace.pas') or     // this unit
     SameText(U, 'System.Internal.ExcUtils') or            // signal -> exception conversion
     MatchText(P, ['RaisingException', 'RaiseExceptObject', 'RaiseOuterException',
@@ -1844,7 +1859,17 @@ begin
       LastSig := Sig;
     end;
   end;
-  if (not Known) or (Last < 0) or (Last + 1 >= N) then Exit;
+  if (not Known) or (Last < 0) then Exit;
+  // compiler helpers of System (System._IntDivByZero, System._BoundErr, ...) that sit right
+  // below the machinery only report the error of their caller - skip them all generically
+  while Last + 1 < N do
+  begin
+    DwarfResolveFrame(Buf[Last + 1], True, Info);
+    if not LowerCase(Info.FuncName).StartsWith('system._') then Break;
+    Inc(Last);
+    LastSig := False; // the frame below a helper is a normal return address
+  end;
+  if Last + 1 >= N then Exit;
   Result := Last + 1;
   ExactFirst := LastSig;
 end;
@@ -1926,7 +1951,7 @@ begin
       // 4. Writing
       if Cnt <= MaxReportsPerId then
       begin
-        FileName := ClsName + '_' + Id + '.txt';
+        FileName := ClsName + '_' + Id + '.dwl';
         TMonitor.Enter(Lock);
         try
           TFile.WriteAllText(LogDir + FileName, Report, TEncoding.UTF8);
